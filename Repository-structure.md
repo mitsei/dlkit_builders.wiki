@@ -47,18 +47,22 @@ There are also adapter or persistence-specific adapters which inherit from the c
 - azbuilder.py
 - jsonbuilder.py
 - kitbuilder.py
+- mdatabuilder.py
 - testbuilder.py
 
 ## Core builders
-The core builder classes encapsulate the generic builder workflow. These classes are located in three files
-- build_dlkit.py
-- interface_builders.py
-- method_builders.py
+The core builder classes encapsulate the generic builder workflow and provide the foundation for the adapter and platform-specific builders. The build process in general is described by this flowchart.
+
+![Flowchart for builder code and where each file is](https://raw.githubusercontent.com/wiki/mitsei/dlkit_builders/imgs/builder_workflow.png)
+
+For Python builders, you probably only need to override the methods from `method_builders.py` and `build_dlkit.py` -- the boxes in gray and blue.
+
+For other languages, you may need to override certain methods from `interface_builders.py`, too. For example, you probably don't need to include the `__init__.py` file that Python requires for modules. Or for Java, you may need to include multiple levels of directories.
 
 ### build_dlkit
 
 ### Interface builder
-This will create or update a set of interface map files, in `interface_maps/` located in a sibling directory to the builder. These are then referred to later on in the builder to make sure inherited classes are correctly imported.
+This will create or update a set of interface map files, in `interface_maps/` located in a sibling directory to the builder. These are referred to later on in the builder to make sure inherited classes are correctly imported.
 
 ### Method builder
 
