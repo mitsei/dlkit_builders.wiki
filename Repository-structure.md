@@ -136,7 +136,34 @@ Note that you must follow Python syntax in our case, where you cannot have non-k
 ```
  
 ## Additional methods
+Sometimes we need to add non-OSID methods for convenience. Sometimes, these are included in the `init` blocks, like [here](https://github.com/mitsei/dlkit_builders/blob/b7f5c25013ca0f425fe061095ed1824bffbcb0e7/jsonosid_templates/osid.py#L18):
 
+```
+    init = """
+    def __init__(self):
+        self._runtime = None
+        self._config = None
 
-## Additional classes
+    def _initialize_manager(self, runtime):
+        \"\"\"Sets the runtime, configuration and json client\"\"\"
+        if self._runtime is not None:
+            raise errors.IllegalState('this manager has already been initialized.')
+        self._runtime = runtime
+        self._config = runtime.get_configuration()
+        set_json_client(runtime)
+"""
+```
 
+Another way to add these is via an `additional_methods` attribute, like [here](https://github.com/mitsei/dlkit_builders/blob/b7f5c25013ca0f425fe061095ed1824bffbcb0e7/jsonosid_templates/resource.py#L1677):
+
+```
+    additional_methods = """
+    def get_object_map(self):
+        obj_map = dict(self._my_map)
+        if 'agentIds' in obj_map:
+            del obj_map['agentIds']
+        return osid_objects.OsidObject.get_object_map(self, obj_map)
+    object_map = property(fget=get_object_map)"""
+```
+
+You can also add additional interfaces this way, like seen [here](https://github.com/mitsei/dlkit_builders/blob/b7f5c25013ca0f425fe061095ed1824bffbcb0e7/jsonosid_templates/repository.py#L108) with `AssetContentLookupSession`.
