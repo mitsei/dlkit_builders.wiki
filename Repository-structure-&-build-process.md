@@ -167,3 +167,13 @@ Another way to add these is via an `additional_methods` attribute, like [here](h
 ```
 
 You can also add additional interfaces this way, like seen [here](https://github.com/mitsei/dlkit_builders/blob/b7f5c25013ca0f425fe061095ed1824bffbcb0e7/jsonosid_templates/repository.py#L108) with `AssetContentLookupSession`.
+
+```
+class AssetLookupSession:
+
+    additional_methods = """
+class AssetContentLookupSession(abc_repository_sessions.AssetContentLookupSession, osid_sessions.OsidSession):
+    \"\"\"This session defines methods for retrieving asset contents.
+    An ``AssetContent`` represents an element of content stored associated
+    with an ``Asset``.
+```
