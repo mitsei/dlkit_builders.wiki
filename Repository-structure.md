@@ -57,19 +57,86 @@ The core builder classes encapsulate the generic builder workflow and provide th
 
 For Python builders, you probably only need to override the methods from `method_builders.py` and `build_dlkit.py` -- the boxes in gray and blue.
 
-For other languages, you may need to override certain methods from `interface_builders.py`, too. For example, you probably don't need to include the `__init__.py` file that Python requires for modules. Or for Java, you may need to include multiple levels of directories.
+For other languages, you may need to override certain methods from `interface_builders.py`, too (the green-ish boxes). For example, if the target language is JavaScript, you probably don't need to include the `__init__.py` file that Python requires for modules. Or for Java, you may need to include multiple nested levels of directories.
+
+You can look at the various persistence and adapter builders to see which methods they override, and hopefully get a sense of which ones you may need to override as well.
 
 ### build_dlkit
+`build_dlkit.py`
+
+This file holds a lot of utility methods common to both the interface builder and the method builders, that help identify various directories or package names.
 
 ### Interface builder
+`interface_builders.py`
+
+This builder tries to only deal with this at the interface level -- class-level `init` methods, imports, and doc strings.
+
 This will create or update a set of interface map files, in `interface_maps/` located in a sibling directory to the builder. These are referred to later on in the builder to make sure inherited classes are correctly imported.
 
 ### Method builder
+`method_builders.py`
 
-## Adapter builders
-
-## Persistence builders
+This builder tries to only deal with building at the individual method level, including imports, method definition, and doc strings.
 
 # Templates
+Each builder has its own set of templates, which are identified in the `init` methods for each builder. For example, `jsonbuilder.py` looks for its templates in [jsonosid_templates](https://github.com/mitsei/dlkit_builders/blob/b7f5c25013ca0f425fe061095ed1824bffbcb0e7/jsonbuilder.py#L22).
 
+The templates are organized according to [package](https://github.com/mitsei/dlkit_builders/tree/b7f5c25013ca0f425fe061095ed1824bffbcb0e7/jsonosid_templates), and within each, there are classes that correspond to each interface. 
+
+## Patterned methods
+For the patterned methods, you will see an attribute name that ends in `_template`, like [here](https://github.com/mitsei/dlkit_builders/blob/b7f5c25013ca0f425fe061095ed1824bffbcb0e7/jsonosid_templates/resource.py#L13). These templates use Python's simple string templating to let the builders insert context variables. For example:
+
+```
+    supports_visible_federation_template = """
+        # Implemented from template for
+        # osid.resource.ResourceProfile.supports_visible_federation
+        return '${method_name}' in profile.SUPPORTS"""
+```
+
+The template variable `${method_name}` is defined in `method_builders.py`'s context, generated [here](https://github.com/mitsei/dlkit_builders/blob/880debbbc1d359eddf92199fdcac651721417bf3/method_builders.py#L54). A similar context method exists in `interface_builders.py`, for the `init` [methods](https://github.com/mitsei/dlkit_builders/blob/880debbbc1d359eddf92199fdcac651721417bf3/interface_builders.py#L174).
+
+### Imports for templated methods
+You'll notice that all interfaces with templates also have an attribute called `import_statements_pattern`. This lets these imports be also imported by any interfaces / methods that inherit from one of the templated methods. For example, any method that uses `supports_visible_federation_template` will also pull in [these imports](https://github.com/mitsei/dlkit_builders/blob/880debbbc1d359eddf92199fdcac651721417bf3/jsonosid_templates/resource.py#L4) to it's module definition.
+
+## Hand-written implementations
+For non-patterned methods and interfaces, you need to provide a hand-written implementation. These are typically one-off instances, many of which reside in the `assessment` [package](https://github.com/mitsei/dlkit_builders/blob/880debbbc1d359eddf92199fdcac651721417bf3/jsonosid_templates/assessment.py#L63). In this case, you'll see that the attribute names do **not** include `_template`, and instead of `import_statements_pattern` we just use `import_statements`.
+
+If you want to override a template, you also need to provide a hand-written implementation, and call it the expected name of the method. For example, if there is a method `get_thing` that inherits from `Resource::get_group_template`, but you want to provide a hand-written implementation, you would do:
+
+```
+class MySpecialSession:
+    get_thing = """
+        print('Are you happy?')"""
+```
+
+## Argument defaults
+To include default argument values, you can include a list of values, like [here](https://github.com/mitsei/dlkit_builders/blob/880debbbc1d359eddf92199fdcac651721417bf3/jsonosid_templates/osid.py#L1814). This provides the default values for the `match_keyword` method's 2nd and 3rd arguments. The dictionary key is the argument index (starting with 0), so in this case 1 => 2nd argument.
+
+```
+    match_keyword_arg_template = {
+        1: 'DEFAULT_STRING_MATCH_TYPE',
+        2: True
+    }
+
+    match_keyword = """
+        # Note: this currently ignores match argument
+        match_value = self._get_string_match_value(keyword, string_match_type)
+        for field_name in self._keyword_fields:
+            if field_name not in self._keyword_terms:
+                self._keyword_terms[field_name] = {'$in': list()}
+            self._keyword_terms[field_name]['$in'].append(match_value)"""
+```
+
+Note that you must follow Python syntax in our case, where you cannot have non-kwarg arguments after kwargs. So in the above example, you cannot just provide this, because the method has 3 arguments:
+
+```
+    match_keyword_arg_template = {
+        1: 'DEFAULT_STRING_MATCH_TYPE'
+    }
+```
+ 
+## Additional methods
+
+
+## Additional classes
 
