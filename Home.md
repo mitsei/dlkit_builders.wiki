@@ -6,5 +6,5 @@ This wiki walks you through the overall build process, how the individual builde
 # Contents
 1. [Repository structure and build process](https://github.com/mitsei/dlkit_builders/wiki/Repository-structure-&-build-process)
 2. [Configuring the builder](https://github.com/mitsei/dlkit_builders/wiki/Configuring-the-builder)
-3. Running the builder
+3. [Running the builder](https://github.com/mitsei/dlkit_builders/wiki/Running-the-builder)
 4. [Debugging and troubleshooting](https://github.com/mitsei/dlkit_builders/wiki/Debugging-and-troubleshooting)
