@@ -13,7 +13,7 @@ You only need to include the `.xosid` files for the packages that you want to bu
 # Configuration
 You need a `config.py` file in the builder directory to indicate what packages, managers, sessions, etc., will be built. A skeleton is provided, `config.py.skel`, and you can copy this over and use it directly. As you add more things to build, you may find some patterns or templates do not exist, and you will have to debug those.
 
-The configuration can be very granular and should only include what you need built. Even if a package is built, you may not need all the sessions -- for example, if you're not doing `AssessmentNotification` but you want to build other things in the `assessment` package, then you just don't include those sessions in the `sessions_to_implement`. 
+The configuration can be very granular and should only include what you need built. Even if a package is built, you may not need all the sessions -- for example, if you're not doing `AssessmentNotification` but you want to build other things in the `assessment` package, then you just don't include the `AssessmentNotificationSession` in the `sessions_to_implement` list. 
 
 ## packages_to_implement
 These packages are the ones you want to implement. The `xosid` files for each of them must be in the `xosid/` directory.
