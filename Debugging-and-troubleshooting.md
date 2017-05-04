@@ -6,7 +6,7 @@ Many times it can be difficult to debug and troubleshoot the builder, because it
         # osid.resource.ResourceQuerySession.get_resources_by_query
 ```
 
-You'll notice that many templates appear in the `resource` package, while some containable things appear in `learning` or `repository`. Unfortunately the templates currently reside in the first place we see the pattern. We hope to migrate to a system where the templates are standalone, but have not made any progress towards that.
+You'll notice that many templates appear in the `resource` package, while some containable things appear in `learning` or `repository`. Unfortunately the templates currently reside in the first place we see the pattern, so it's not consistent where they may appear. We hope to migrate to a system where the templates are standalone, but have not made any progress towards that.
 
 # Using the pattern maps
 If there is not an obvious comment indicating the source template, you can always check the pattern maps for a specific package. For example, in the `assessment.py` pattern map, you'll see:
@@ -47,4 +47,23 @@ To hand-write this implementation, you would need to create a class `MyAssessmen
 class MyAssessmentTakenSession:
     can_get_my_taken_assessments = """
         <do stuff>"""
+```
+
+# Updating the patterns
+If you find new patterns or a wrong pattern, you will need to update the pattern algorithm in the appropriate `pattern_mappers/*.py` file. Include the right test conditions and the pattern path, like below:
+
+```
+        elif (method['name'].startswith('set_') and
+                len(method['arg_types']) == 1 and
+                method['arg_types'][0] == 'osid.id.Id[]' and
+                method['args'][0]['array'] is True):
+            index[interface['shortname'] + '.' + method['name']] = dict(
+                pattern='learning.ActivityForm.set_assets',
+                kwargs=dict(interface_name=interface['shortname'],
+                            package_name=package['name'],
+                            module_name=interface['category'],
+                            method_name=method['name'],
+                            var_name=var_name,
+                            arg0_name=method['args'][0]['var_name'],
+                            arg0_type_full=method['args'][0]['arg_type']))
 ```
