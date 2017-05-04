@@ -70,7 +70,7 @@ If something changes in the pattern mapper, you will most likely need to run `pa
 The full list of flags is:
 
 - --all
-- --buildto <relative directory>
+- --buildto &lt;relative directory&gt;
 - abc
 - authz
 - docs
