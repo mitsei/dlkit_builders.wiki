@@ -67,3 +67,24 @@ If you find new patterns or a wrong pattern, you will need to update the pattern
                             arg0_name=method['args'][0]['var_name'],
                             arg0_type_full=method['args'][0]['arg_type']))
 ```
+
+# Using pdb
+Using the `pdb` library and it's `set_trace()` method can be particularly helpful in debugging build issues. You may want to target a specific package (i.e. `assessment`), interface (i.e. `Item`), or method (i.e. `get_items_by_query()`). To do so, anywhere in the builder you can set a conditional trace using specific fields, like:
+
+```
+if self.package['name'] == 'assessment':
+    import pdb
+    pdb.set_trace()
+```
+
+```
+if interface['shortname'] == 'Item':
+    import pdb
+    pdb.set_trace()
+```
+
+```
+if method['name'] == 'get_items_by_query':
+    import pdb
+    pdb.set_trace()
+```
